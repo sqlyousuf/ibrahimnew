@@ -4,9 +4,29 @@ import Reveal from "@/components/Reveal";
 import { StarDivider } from "@/components/Ornament";
 import { usePrayerData } from "@/lib/liveData";
 
+/** Drops the AM/PM suffix (used on phones, where every column is tight). */
+function short(time: string): string {
+  return time.replace(/\s?[AP]M$/i, "");
+}
+
+/** Published time, or null for Masjidal's "" / "N/A" placeholders. */
+function published(time: string | undefined): string | null {
+  return time && time !== "N/A" ? time : null;
+}
+
+/** One time, written short on phones and in full from sm up. */
+function Time({ value }: { value: string }) {
+  return (
+    <>
+      <span className="sm:hidden">{short(value)}</span>
+      <span className="hidden sm:inline">{value}</span>
+    </>
+  );
+}
+
 /**
- * Adhan times for the six days after today, from the same Masjidal
- * response as the board above. Renders nothing until the data is in (it's
+ * Iqamah (jamaat) and Adhan times for the six days after today, from the
+ * same Masjidal response as the board above. Renders nothing until the data is in (it's
  * below the fold, so there's nothing to hold space for).
  */
 export default function WeekAhead() {
@@ -22,8 +42,18 @@ export default function WeekAhead() {
         The Week Ahead
       </h2>
       <p className="measure mx-auto mt-3 text-center text-sm leading-relaxed text-navy-700/90">
-        Adhan times for the coming days. Iqamah stays as shown above
-        until the next scheduled change.
+        Jamaat (iqamah) times for the coming days, with the adhan time
+        underneath.
+      </p>
+      <p className="mt-3 flex items-center justify-center gap-4 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-navy-500">
+        <span className="flex items-center gap-1.5">
+          <span className="text-sm font-bold normal-case tracking-normal text-navy-900">6:00</span>
+          Iqamah
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="text-xs normal-case tracking-normal text-navy-500">5:45</span>
+          Adhan
+        </span>
       </p>
 
       {/* Fits a 375px phone with all five salah visible, so nobody has to
@@ -33,7 +63,7 @@ export default function WeekAhead() {
       <div className="mt-6 overflow-hidden rounded-[1.375rem] bg-cream-50 shadow-soft ring-1 ring-gold-700/10">
         <table className="w-full table-fixed text-left text-[0.8125rem] sm:table-auto sm:text-sm">
           <caption className="sr-only">
-            Adhan times for the coming week
+            Iqamah (jamaat) and adhan times for the coming week
           </caption>
           <thead className="bg-cream-100">
             <tr className="border-b border-navy-900/[0.07]">
@@ -77,23 +107,50 @@ export default function WeekAhead() {
                     <span className="hidden sm:inline">{day.label}</span>
                   </th>
                   {day.times ? (
-                    [
-                      day.times.fajr,
-                      day.times.dhuhr,
-                      day.times.asr,
-                      day.times.maghrib,
-                      day.times.isha,
-                    ].map((time, i) => (
-                      <td
-                        key={i}
-                        className="whitespace-nowrap px-1 py-2.5 text-center tabular-nums text-navy-700 sm:px-4 sm:py-3 sm:text-left"
-                      >
-                        <span className="sm:hidden">
-                          {time.replace(/\s?[AP]M$/i, "")}
-                        </span>
-                        <span className="hidden sm:inline">{time}</span>
-                      </td>
-                    ))
+                    (
+                      [
+                        ["fajr", "fajr"],
+                        ["dhuhr", "dhuhr"],
+                        ["asr", "asr"],
+                        ["maghrib", "maghrib"],
+                        ["isha", "isha"],
+                      ] as const
+                    ).map(([adhanKey, iqamahKey]) => {
+                      const adhan = day.times![adhanKey];
+                      const iqamah = published(day.iqamah?.[iqamahKey]);
+                      // Fridays: Dhuhr is replaced by Jumu'ah.
+                      const jummah =
+                        adhanKey === "dhuhr" && day.weekday === 5 ? day.iqamah?.jummah ?? [] : [];
+                      return (
+                        <td
+                          key={adhanKey}
+                          className="whitespace-nowrap px-1 py-2.5 text-center tabular-nums sm:px-4 sm:py-3 sm:text-left"
+                        >
+                          {jummah.length > 0 ? (
+                            <>
+                              <span className="block text-[0.5625rem] font-semibold uppercase tracking-[0.08em] text-gold-700">
+                                Jumu&apos;ah
+                              </span>
+                              {jummah.map((t) => (
+                                <span key={t} className="block font-bold leading-tight text-navy-900">
+                                  <Time value={t} />
+                                </span>
+                              ))}
+                            </>
+                          ) : (
+                            <>
+                              <span className="block font-bold leading-tight text-navy-900">
+                                {iqamah ? <Time value={iqamah} /> : <span aria-label="not published">&mdash;</span>}
+                              </span>
+                              <span className="mt-0.5 block text-[0.6875rem] leading-tight text-navy-500 sm:text-xs">
+                                <span className="sr-only">Adhan </span>
+                                <Time value={adhan} />
+                              </span>
+                            </>
+                          )}
+                        </td>
+                      );
+                    })
                   ) : (
                     <td colSpan={5} className="px-4 py-3 text-navy-500">
                       &mdash;

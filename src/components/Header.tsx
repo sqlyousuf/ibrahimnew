@@ -139,7 +139,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-5 xl:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex 2xl:gap-5">
             {desktopNavLinks.map((link) => {
               const active = pathname === link.href;
               return (

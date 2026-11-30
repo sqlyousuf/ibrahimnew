@@ -101,6 +101,8 @@ export type DayStartTimes = {
   key: string;
   /** e.g. "Fri, Aug 14". */
   label: string;
+  /** 0 = Sunday .. 6 = Saturday. */
+  weekday: number;
   isToday: boolean;
   times: {
     fajr: string;
@@ -110,9 +112,19 @@ export type DayStartTimes = {
     maghrib: string;
     isha: string;
   } | null;
+  /** That day's Iqamah (jamaat) times; "" or "N/A" when not published. */
+  iqamah: {
+    fajr: string;
+    dhuhr: string;
+    asr: string;
+    maghrib: string;
+    isha: string;
+    /** Friday Jumu'ah times, if any. */
+    jummah: string[];
+  } | null;
 };
 
-/** Adhan times for `days` consecutive days, starting at `todayKey`. */
+/** Adhan and Iqamah times for `days` consecutive days, starting at `todayKey`. */
 export function weekFromDays(
   todayKey: string,
   timings: MasjidalDayTimings[] | null,
@@ -135,6 +147,7 @@ export function weekFromDays(
         day: "numeric",
         timeZone: "UTC",
       }).format(current),
+      weekday: current.getUTCDay(),
       isToday: offset === 0,
       times: entry
         ? {
@@ -144,6 +157,18 @@ export function weekFromDays(
             asr: entry.salah.asr,
             maghrib: entry.salah.maghrib,
             isha: entry.salah.isha,
+          }
+        : null,
+      iqamah: entry
+        ? {
+            fajr: entry.iqamah.fajr,
+            dhuhr: entry.iqamah.zuhr,
+            asr: entry.iqamah.asr,
+            maghrib: entry.iqamah.maghrib,
+            isha: entry.iqamah.isha,
+            jummah: [entry.iqamah.jummah1, entry.iqamah.jummah2, entry.iqamah.jummah3].filter(
+              (t): t is string => Boolean(t) && t !== "N/A",
+            ),
           }
         : null,
     };
