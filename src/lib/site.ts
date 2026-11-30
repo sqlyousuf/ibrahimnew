@@ -11,7 +11,7 @@ export const site = {
   contact: {
     phone: "+1 (832) 743-8303",
     phoneHref: "tel:+18327438303",
-    adminEmail: "admin@kleinislamiccenter.org",
+    adminEmail: "admin@masjidibrahimspring.org",
     imamEmail: "imam@masjidibrahimspring.org",
   },
   donate: {
