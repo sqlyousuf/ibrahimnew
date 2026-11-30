@@ -1,7 +1,5 @@
 "use client";
 
-import Reveal from "@/components/Reveal";
-import { StarDivider } from "@/components/Ornament";
 import { usePrayerData } from "@/lib/liveData";
 
 /** Drops the AM/PM suffix (used on phones, where every column is tight). */
@@ -31,19 +29,21 @@ function Time({ value }: { value: string }) {
  */
 export default function WeekAhead() {
   const data = usePrayerData();
-  const week = data?.week.slice(1) ?? [];
-  if (week.length === 0) return null;
+  const week = data?.week ?? [];
+  if (week.length === 0) {
+    // Holds the top of the Salah Times page while Masjidal loads.
+    return <div aria-hidden="true" className="min-h-[28rem]" />;
+  }
 
   return (
-    <Reveal className="mt-10 sm:mt-14">
-      <StarDivider className="mb-8" />
-      <p className="section-eyebrow flex justify-center">Plan Ahead</p>
+    <section id="week" className="scroll-mt-28">
+      <p className="section-eyebrow flex justify-center">Coming Week</p>
       <h2 className="mt-3 text-center font-display text-display-sm font-semibold text-navy-900">
-        The Week Ahead
+        Salah Schedule
       </h2>
       <p className="measure mx-auto mt-3 text-center text-sm leading-relaxed text-navy-700/90">
-        Jamaat (iqamah) times for the coming days, with the adhan time
-        underneath.
+        Jamaat (iqamah) times for today and the next six days, with the
+        adhan time underneath.
       </p>
       <p className="mt-3 flex items-center justify-center gap-4 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-navy-500">
         <span className="flex items-center gap-1.5">
@@ -93,11 +93,20 @@ export default function WeekAhead() {
             {week.map((day) => {
               const [weekday, date] = day.label.split(", ");
               return (
-                <tr key={day.key}>
+                <tr
+                  key={day.key}
+                  aria-current={day.isToday ? "date" : undefined}
+                  className={day.isToday ? "bg-gold-100/60" : undefined}
+                >
                   <th
                     scope="row"
                     className="py-2.5 pl-3 pr-1 font-semibold leading-tight text-navy-900 sm:whitespace-nowrap sm:px-4 sm:py-3"
                   >
+                    {day.isToday && (
+                      <span className="mb-0.5 block text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-gold-700">
+                        Today
+                      </span>
+                    )}
                     <span className="sm:hidden">
                       {weekday}
                       <span className="block text-[0.6875rem] font-medium text-navy-500">
@@ -162,6 +171,6 @@ export default function WeekAhead() {
           </tbody>
         </table>
       </div>
-    </Reveal>
+    </section>
   );
 }

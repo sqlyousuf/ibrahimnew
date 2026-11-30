@@ -52,7 +52,7 @@ export default function PrayerQuickBar() {
             <Link
               href={PRAYER_HREF}
               className="block px-2.5 pb-2 pt-1.5"
-              aria-label="Today's adhan and iqamah times — open the full salah schedule"
+              aria-label="Today's adhan and iqamah times — open the salah schedule for the coming week"
             >
               {/* The legend is styled exactly like the two rows below it, so
                   the muted line reads as Adhan and the bold line as Iqamah

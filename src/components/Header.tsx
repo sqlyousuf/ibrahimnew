@@ -249,7 +249,7 @@ export default function Header() {
                   Salah Times
                 </span>
                 <span className="mt-1.5 block text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-gold-300/90">
-                  Today&apos;s full schedule
+                  Coming week schedule
                 </span>
               </span>
               <span aria-hidden="true" className="shrink-0 text-lg text-gold-300">
