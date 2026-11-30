@@ -85,7 +85,7 @@ export default function HomePage() {
               ahead are on the salah times page.
             </p>
             <Link href="/prayer-times" className="btn-outline mt-7 w-full sm:w-auto">
-              Salah Schedule &ndash; Coming Week
+              This Week&apos;s Salah Times
             </Link>
           </div>
         </div>
