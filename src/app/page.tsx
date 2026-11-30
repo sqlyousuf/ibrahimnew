@@ -79,14 +79,14 @@ export default function HomePage() {
           />
 
           <div className="text-center lg:col-start-1 lg:row-start-2 lg:text-left">
-            <p className="mx-auto max-w-md text-[0.9375rem] leading-[1.75] text-cream-100/70 lg:mx-0">
+            <Link href="/prayer-times" className="btn-outline w-full sm:w-auto">
+              This Week&apos;s Salah Times
+            </Link>
+            <p className="mx-auto mt-7 max-w-md text-[0.9375rem] leading-[1.75] text-cream-100/70 lg:mx-0">
               Adhan marks the start of each salah window; iqamah is when the
               congregation lines up. Jumu&apos;ah timings, sunrise, and the week
               ahead are on the salah times page.
             </p>
-            <Link href="/prayer-times" className="btn-outline mt-7 w-full sm:w-auto">
-              This Week&apos;s Salah Times
-            </Link>
           </div>
         </div>
       </section>
