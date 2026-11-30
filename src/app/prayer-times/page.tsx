@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import PageTransition from "@/components/motion/PageTransition";
 import { StarGlyph } from "@/components/Ornament";
@@ -16,19 +15,9 @@ export const metadata: Metadata = {
 export default function PrayerTimesPage() {
   return (
     <PageTransition>
-      <PageHero
-        arabic="أوقات الصلاة"
-        eyebrow="Salah Times"
-        title="Salah Times"
-        description="Adhan and iqamah timings for the five daily salah and Jumu'ah at Masjid Ibrahim."
-        image="https://images.unsplash.com/photo-1761640864240-f793d7ec8348?auto=format&fit=crop&w=2000&q=80"
-        imageAlt="Congregants standing shoulder to shoulder in salah"
-        imagePosition="object-center"
-      />
-
       {/* Tighter top padding than the standard rhythm — this is the one page
           where the visitor wants the answer immediately. */}
-      <section className="container-page max-w-4xl pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
+      <section className="container-page max-w-4xl pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16">
         {/* The week's table is the page (the homepage already shows today's
             board, so it isn't repeated here). */}
         <WeekAhead />

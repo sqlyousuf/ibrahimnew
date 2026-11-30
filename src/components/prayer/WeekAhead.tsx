@@ -38,9 +38,10 @@ export default function WeekAhead() {
   return (
     <section id="week" className="scroll-mt-28">
       <p className="section-eyebrow flex justify-center">Jamaat Times</p>
-      <h2 className="mt-3 text-center font-display text-display-sm font-semibold text-navy-900">
+      {/* The Salah Times page has no banner, so this is its page title. */}
+      <h1 className="mt-3 text-center font-display text-display-sm font-semibold text-navy-900">
         This Week&apos;s Salah Times
-      </h2>
+      </h1>
       <p className="measure mx-auto mt-3 text-center text-sm leading-relaxed text-navy-700/90">
         Jamaat (iqamah) times for today and the next six days, with the
         adhan time underneath.
