@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
-import PrayerBoard from "@/components/PrayerBoard";
 import PageTransition from "@/components/motion/PageTransition";
-import { StarDivider, StarGlyph } from "@/components/Ornament";
+import { StarGlyph } from "@/components/Ornament";
 import MaghribRule from "@/components/prayer/MaghribRule";
 import WeekAhead from "@/components/prayer/WeekAhead";
 import { site } from "@/lib/site";
@@ -30,17 +29,9 @@ export default function PrayerTimesPage() {
       {/* Tighter top padding than the standard rhythm — this is the one page
           where the visitor wants the answer immediately. */}
       <section className="container-page max-w-4xl pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
-        {/* The coming week leads the page (the homepage and menu send people
-            here for it); today's board with sunrise and Jumu'ah follows. */}
+        {/* The week's table is the page (the homepage already shows today's
+            board, so it isn't repeated here). */}
         <WeekAhead />
-
-        <Reveal className="mt-10 sm:mt-14">
-          <StarDivider className="mb-8" />
-          <p className="section-eyebrow flex justify-center">Today</p>
-        </Reveal>
-        <div className="mt-4">
-          <PrayerBoard emphasis showSunrise />
-        </div>
 
         {/* -------------------------------------------------- What this means */}
         <Reveal className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5">
