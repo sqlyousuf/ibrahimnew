@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import PageTransition from "@/components/motion/PageTransition";
@@ -84,19 +85,16 @@ export default function ContactPage() {
                     </a>
                   </li>
                   <li>
-                    <a
-                      href={`mailto:${site.contact.imamEmail}`}
-                      className={contactLinkClass}
-                    >
+                    <Link href="/ask-imam" className={contactLinkClass}>
                       <span className="min-w-0">
-                        <span className="block break-all text-sm sm:text-base">
-                          {site.contact.imamEmail}
+                        <span className="block text-sm font-semibold sm:text-base">
+                          Ask the Imam &rarr;
                         </span>
                         <span className="block text-xs text-navy-500">
-                          Ask Imam
+                          Send a question through our form
                         </span>
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 </ul>
               </div>

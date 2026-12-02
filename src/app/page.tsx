@@ -247,6 +247,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* -------------------------------------------------------- Ask the Imam */}
+      <section className="relative overflow-hidden bg-navy-975 py-16 sm:py-20">
+        <PatternField opacity={0.07} />
+        <div aria-hidden="true" className="grain absolute inset-0" />
+        <Reveal className="container-page relative z-10 mx-auto max-w-3xl text-center">
+          <SectionHeading
+            arabic="اسأل الإمام"
+            eyebrow="Ask the Imam"
+            title={
+              <>
+                Have a <span className="text-foil italic">question</span>?
+              </>
+            }
+            description="Ask about salah, Islamic rulings, marriage and family, or our programs. Your question is sent privately and answered by email."
+            align="center"
+            tone="dark"
+          />
+          <Link href="/ask-imam" className="btn-primary mt-8 w-full sm:w-auto">
+            Ask a Question
+          </Link>
+        </Reveal>
+      </section>
+
       {/* ---------------------------------------------------------- Testimonials */}
       <section className="section relative overflow-hidden bg-cream-200">
         <PatternField opacity={0.05} />

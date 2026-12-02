@@ -14,6 +14,10 @@
  * Storage is one KV namespace (free tier, no card needed):
  * - `calendar-events`   — the This Week ad-hoc entries, one JSON array
  * - `flier:<file>`      — uploaded flier images, served at /media/fliers/<file>
+ *
+ * Ask the Imam questions are emailed through the `ASK_EMAIL` send_email
+ * binding (Cloudflare Email Service). The binding is locked to one recipient
+ * in wrangler.jsonc, so this route can't be used to email anyone else.
  */
 
 import { jwtVerify, SignJWT } from "jose";
@@ -33,9 +37,26 @@ interface KVNamespace {
   put(key: string, value: string | ArrayBuffer, options?: { metadata?: unknown }): Promise<void>;
 }
 
+interface EmailAddress {
+  email: string;
+  name: string;
+}
+
+interface SendEmail {
+  send(message: {
+    from: string | EmailAddress;
+    to: string | EmailAddress;
+    subject: string;
+    text?: string;
+    html?: string;
+    replyTo?: string | EmailAddress;
+  }): Promise<{ messageId: string }>;
+}
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   SITE_KV: KVNamespace;
+  ASK_EMAIL?: SendEmail;
   ADMIN_USERNAME?: string;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
@@ -309,6 +330,84 @@ async function upload(request: Request, env: Env): Promise<Response> {
   return json({ src: `/media/fliers/${name}` }, 200, { "cache-control": "no-store" });
 }
 
+// -------------------------------------------------------------- Ask the Imam
+
+const ASK_TO = "admin@masjidibrahimspring.org";
+const ASK_FROM = "website@masjidibrahimspring.org";
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** One line, no control characters: safe for a subject or display name. */
+function oneLine(value: string, max: number): string {
+  return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
+}
+
+async function askImam(request: Request, env: Env): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return error("Invalid request", 400);
+  }
+
+  // Honeypot: a field people never see. Bots that fill it get a quiet "sent".
+  if (String(body.website ?? "").trim()) return json({ ok: true }, 200, { "cache-control": "no-store" });
+
+  const name = oneLine(String(body.name ?? ""), 100);
+  const email = oneLine(String(body.email ?? ""), 200);
+  const phone = oneLine(String(body.phone ?? ""), 40);
+  const topic = oneLine(String(body.topic ?? ""), 80);
+  const question = String(body.question ?? "").trim().slice(0, 5000);
+
+  if (!name) return error("Please enter your name.", 400);
+  if (!EMAIL_RE.test(email)) return error("Please enter a valid email address so we can reply.", 400);
+  if (question.length < 5) return error("Please write your question.", 400);
+  if (!env.ASK_EMAIL) return error("The question form isn't set up yet.", 503);
+
+  const rows: [string, string][] = [
+    ["Name", name],
+    ["Email", email],
+    ...(phone ? ([["Phone", phone]] as [string, string][]) : []),
+    ...(topic ? ([["Topic", topic]] as [string, string][]) : []),
+  ];
+  const text = [
+    "New question from the Ask the Imam form on masjidibrahimspring.org.",
+    "",
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    "",
+    "Question:",
+    question,
+    "",
+    "Reply to this email to answer the person directly.",
+  ].join("\n");
+  const html = `<p>New question from the <strong>Ask the Imam</strong> form on masjidibrahimspring.org.</p>
+<table cellpadding="4" style="border-collapse:collapse">${rows
+    .map(([k, v]) => `<tr><td style="color:#666">${k}</td><td>${escapeHtml(v)}</td></tr>`)
+    .join("")}</table>
+<p style="color:#666;margin-bottom:4px">Question:</p>
+<p style="white-space:pre-wrap;margin-top:0">${escapeHtml(question)}</p>
+<p style="color:#666;font-size:12px">Reply to this email to answer the person directly.</p>`;
+
+  try {
+    await env.ASK_EMAIL.send({
+      from: { email: ASK_FROM, name: "Masjid Ibrahim Website" },
+      to: ASK_TO,
+      replyTo: { email, name: name.replace(/["<>]/g, "") || email },
+      subject: `Ask the Imam: ${topic ? `${topic} — ` : ""}${name}`,
+      text,
+      html,
+    });
+  } catch (err) {
+    const code = (err as { code?: string }).code ?? "unknown";
+    console.error("ask-imam send failed", code, err);
+    return error("Sorry, your question couldn't be sent right now.", 502);
+  }
+  return json({ ok: true }, 200, { "cache-control": "no-store" });
+}
+
 // -------------------------------------------------------------------- Router
 
 const worker = {
@@ -318,6 +417,7 @@ const worker = {
 
     try {
       if (method === "GET" && pathname === "/api/events") return await publicEvents(env);
+      if (method === "POST" && pathname === "/api/ask") return await askImam(request, env);
       if (method === "GET" && pathname.startsWith("/media/fliers/")) {
         return await flier(env, decodeURIComponent(pathname.slice("/media/fliers/".length)));
       }

@@ -142,7 +142,7 @@ export default function InstitutePage() {
                       </a>
                     )}
                     <Link
-                      href="/contact"
+                      href="/ask-imam"
                       className="btn-outline-navy btn-compact sm:min-h-[3.25rem]"
                     >
                       Ask a Question

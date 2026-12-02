@@ -13,6 +13,8 @@ export const site = {
     phoneHref: "tel:+18327438303",
     adminEmail: "admin@masjidibrahimspring.org",
     imamEmail: "imam@masjidibrahimspring.org",
+    /** Where Ask the Imam form questions are emailed (see worker/index.ts). */
+    askEmail: "admin@masjidibrahimspring.org",
   },
   donate: {
     /** The registered nonprofit that receives donations. */
@@ -64,6 +66,7 @@ export const navLinks = [
   { href: "/prayer-times", label: "Salah Times" },
   { href: "/institute", label: "Institute" },
   { href: "/events", label: "This Week" },
+  { href: "/ask-imam", label: "Ask Imam" },
   // Gallery hidden until there are real photos — the page still exists at
   // /gallery (noindex); re-add { href: "/gallery", label: "Gallery" } here.
   { href: "/contact", label: "Contact" },
