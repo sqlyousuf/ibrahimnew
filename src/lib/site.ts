@@ -74,7 +74,7 @@ export const leadership: {
   name: string;
   role: string;
   bio: string[];
-  /** Portrait in /public/leadership; without one, a placeholder is shown. */
+  /** Portrait in /public/leadership; leave out for a monogram panel instead. */
   image?: string;
 }[] = [
   {
@@ -105,8 +105,7 @@ export const leadership: {
       "He served for over a decade as Imam and Resident Scholar at Masjid Al-Rahman in Richmond, California, where he also founded Universal Mercy, an Islamic educational organization. He subsequently served as Assistant Imam at the Islamic Center of Eastside and as a senior lecturer at Darul Uloom Seattle in Washington.",
       "Shaykh Hamza is passionate about Islamic education, community development, and nurturing a meaningful connection with the Qurʾān and Sunnah among Muslims of all ages.",
     ],
-    // Add his portrait as /public/leadership/hamza-mehter.jpg and set:
-    // image: "/leadership/hamza-mehter.jpg",
+    // No photo, by Shaykh Hamza's own preference — keep the monogram panel.
   },
 ];
 
