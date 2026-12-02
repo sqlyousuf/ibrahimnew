@@ -126,13 +126,31 @@ export default function AboutPage() {
                   i % 2 === 1 ? "lg:order-2" : "lg:order-1"
                 }`}
               >
-                <CinematicImage
-                  src={leader.image}
-                  alt={`${leader.name}, ${leader.role}`}
-                  speed={0.15}
-                  sizes="20rem"
-                  className="object-top"
-                />
+                {leader.image ? (
+                  <CinematicImage
+                    src={leader.image}
+                    alt={`${leader.name}, ${leader.role}`}
+                    speed={0.15}
+                    sizes="20rem"
+                    className="object-top"
+                  />
+                ) : (
+                  // No portrait yet: a quiet monogram panel in the same arch.
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-navy-900 to-navy-975">
+                    <StarGlyph className="h-10 w-10 text-gold-500/70" />
+                    <span
+                      aria-hidden="true"
+                      className="mt-5 font-display text-[3.5rem] font-semibold leading-none tracking-wide text-gold-300"
+                    >
+                      {leader.name
+                        .replace(/^(Shaykh|Imam|Dr\.)\s+/i, "")
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .slice(0, 2)
+                        .join("")}
+                    </span>
+                  </div>
+                )}
               </div>
               <div
                 className={`lg:col-span-3 ${

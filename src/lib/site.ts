@@ -70,7 +70,13 @@ export const navLinks = [
   { href: "/contact#financial-assistance", label: "Financial Aid" }, // = site.assistance.formPageHref
 ];
 
-export const leadership = [
+export const leadership: {
+  name: string;
+  role: string;
+  bio: string[];
+  /** Portrait in /public/leadership; without one, a placeholder is shown. */
+  image?: string;
+}[] = [
   {
     name: "Imam Yousuf Ahmed",
     role: "Resident Imam",
@@ -90,6 +96,17 @@ export const leadership = [
       "Texas mediator/arbitrator and public speaker, bringing decades of scholarship to the community.",
     ],
     image: "/leadership/mamdouh-mahmoud.jpg",
+  },
+  {
+    name: "Shaykh Hamza Mehter",
+    role: "Resident Scholar",
+    bio: [
+      "Shaykh Hamza Mehter was born in New York and completed his Ḥifẓ in Toronto, Canada, in 2004 and his ʿĀlimiyyah studies at Darul Uloom Azaadville, South Africa, in 2011.",
+      "He served for over a decade as Imam and Resident Scholar at Masjid Al-Rahman in Richmond, California, where he also founded Universal Mercy, an Islamic educational organization. He subsequently served as Assistant Imam at the Islamic Center of Eastside and as a senior lecturer at Darul Uloom Seattle in Washington.",
+      "Shaykh Hamza is passionate about Islamic education, community development, and nurturing a meaningful connection with the Qurʾān and Sunnah among Muslims of all ages.",
+    ],
+    // Add his portrait as /public/leadership/hamza-mehter.jpg and set:
+    // image: "/leadership/hamza-mehter.jpg",
   },
 ];
 
