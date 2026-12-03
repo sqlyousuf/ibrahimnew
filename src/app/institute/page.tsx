@@ -175,12 +175,22 @@ export default function InstitutePage() {
                   <p className="mt-2 text-sm leading-relaxed text-navy-700">
                     {service.description}
                   </p>
-                  <a
-                    href={site.contact.phoneHref}
-                    className="link-underline mt-4 inline-block text-sm font-semibold text-gold-700"
-                  >
-                    Call {site.contact.phone}
-                  </a>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    {service.href && (
+                      <Link
+                        href={service.href}
+                        className="link-underline inline-block text-sm font-semibold text-navy-900"
+                      >
+                        {service.slug === "nikah" ? "Requirements & fees" : "Learn more"} &rarr;
+                      </Link>
+                    )}
+                    <a
+                      href={site.contact.phoneHref}
+                      className="link-underline inline-block text-sm font-semibold text-gold-700"
+                    >
+                      Call {site.contact.phone}
+                    </a>
+                  </div>
                 </div>
               </Reveal>
             ))}

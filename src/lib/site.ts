@@ -67,6 +67,7 @@ export const navLinks = [
   { href: "/institute", label: "Institute" },
   { href: "/events", label: "This Week" },
   { href: "/ask-imam", label: "Ask Imam" },
+  { href: "/nikah", label: "Nikah" },
   // Gallery hidden until there are real photos — the page still exists at
   // /gallery (noindex); re-add { href: "/gallery", label: "Gallery" } here.
   { href: "/contact", label: "Contact" },
@@ -290,15 +291,17 @@ export const programs = [
 ];
 
 // Administrative services alongside the youth/education programs above.
-export const services = [
+export const services: { slug: string; href?: string; name: string; description: string }[] = [
   {
     slug: "nikah",
+    href: "/nikah",
     name: "Nikah Service",
     description:
       "Islamic marriage ceremonies officiated by our imams, with guidance through the process from start to finish.",
   },
   {
     slug: "financial-aid",
+    href: "/contact#financial-assistance",
     name: "Financial Aid Application",
     description:
       "Support for community members facing financial hardship. Reach out to the masjid office to start an application.",

@@ -15,7 +15,10 @@ const otherLinks = navLinks.filter((link) => !PHONE_MENU_HIDDEN.has(link.href));
 /** Financial Aid gets its own button beside Donate on desktop, so the
     centre nav doesn't overflow; phones list it with the other links. */
 const ASSISTANCE_HREF = site.assistance.formPageHref;
-const desktopNavLinks = navLinks.filter((link) => link.href !== ASSISTANCE_HREF);
+// Like the phone menu, the desktop bar leaves out Home (the logo goes home)
+// and About (Our Leadership opens that page; it's also in the footer).
+const DESKTOP_HIDDEN = new Set([ASSISTANCE_HREF, "/", "/about"]);
+const desktopNavLinks = navLinks.filter((link) => !DESKTOP_HIDDEN.has(link.href));
 
 function YouTubeGlyph({ className = "" }: { className?: string }) {
   return (
@@ -139,7 +142,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex 2xl:gap-5">
+          <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex">
             {desktopNavLinks.map((link) => {
               const active = pathname === link.href;
               return (
