@@ -180,13 +180,25 @@ export default function FlierShowcase() {
                 data-cursor="view"
                 className="group relative block aspect-[2/3] w-full overflow-hidden rounded-2xl bg-navy-975 shadow-soft ring-1 ring-gold-700/15 transition duration-300 hover:-translate-y-1 hover:shadow-panel hover:ring-gold-500/60"
               >
+                {item.flier.fit === "contain" && (
+                  // Fills the card around a wider flier with its own colors.
+                  <Image
+                    src={item.flier.src}
+                    alt=""
+                    fill
+                    sizes="72vw"
+                    className="scale-125 object-cover opacity-60 blur-xl"
+                  />
+                )}
                 <Image
                   src={item.flier.src}
                   alt={item.flier.alt}
                   fill
                   priority={i < 2}
                   sizes="(min-width: 1024px) 17.5rem, (min-width: 640px) 16.5rem, 72vw"
-                  className="object-cover object-top transition-transform duration-700 ease-entrance group-hover:scale-[1.03]"
+                  className={`${
+                    item.flier.fit === "contain" ? "object-contain" : "object-cover object-top"
+                  } transition-transform duration-700 ease-entrance group-hover:scale-[1.03]`}
                 />
               </button>
               <figcaption className="px-1 pt-4">
@@ -205,6 +217,17 @@ export default function FlierShowcase() {
                   <p className="mt-1 line-clamp-2 text-[0.8125rem] leading-snug text-navy-600">
                     {item.detail}
                   </p>
+                )}
+                {item.link && (
+                  <a
+                    href={item.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${item.link.label}: ${item.title}`}
+                    className="btn-primary btn-compact mt-3 w-full"
+                  >
+                    {item.link.label}
+                  </a>
                 )}
               </figcaption>
             </figure>

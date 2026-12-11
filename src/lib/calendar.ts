@@ -14,7 +14,7 @@
 
 import { getMasjidDateKey } from "@/lib/prayerTimes";
 import { featuredEvents, monthlyFliers, programs } from "@/lib/site";
-import type { CalendarEvent } from "@/lib/site";
+import type { CalendarEvent, Flier } from "@/lib/site";
 
 export type CalendarDisplayEntry = {
   key: string;
@@ -22,7 +22,8 @@ export type CalendarDisplayEntry = {
   time?: string;
   location?: string;
   description: string;
-  flier?: { src: string; alt: string };
+  flier?: Flier;
+  link?: { label: string; href: string };
   kind: "program" | "event";
   /** Where "more info" should point, if anywhere. */
   href?: string;
@@ -58,7 +59,8 @@ export type ShowcaseFlier = {
   schedule?: string;
   /** Second caption line, e.g. who it's for. */
   detail?: string;
-  flier: { src: string; alt: string };
+  flier: Flier;
+  link?: { label: string; href: string };
 };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -67,9 +69,33 @@ function weeklyLabel(days: number[]): string {
   return days.length === 7 ? "Daily" : `Every ${days.map((d) => WEEKDAYS[d]).join(", ")}`;
 }
 
+/** "2026-12-18" -> "Fri, Dec 18" */
+function shortDate(dateKey: string): string {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** Whether an event takes place on the given masjid date. */
+function occursOn(event: CalendarEvent, dateKey: string, weekday: number): boolean {
+  if (event.recurrence === "once") {
+    return event.date <= dateKey && dateKey <= (event.endDate ?? event.date);
+  }
+  return (
+    event.daysOfWeek.includes(weekday) &&
+    (!event.startDate || event.startDate <= dateKey) &&
+    (!event.endDate || dateKey <= event.endDate)
+  );
+}
+
 /**
  * Everything with a flier, for the homepage flier rail (FlierShowcase.tsx):
- * upcoming one-off events first (soonest first — they're time-sensitive),
+ * upcoming one-off events and series that haven't started yet first (soonest
+ * first — they're time-sensitive),
  * then the Institute programs, then admin-added weekly entries. Pass
  * `calendarEvents = []` before the live list has loaded to get just the
  * programs, which are static and safe to prerender.
@@ -81,27 +107,36 @@ export function getFlierShowcase(
   const todayKey = getMasjidDateKey(referenceDate);
   const withFlier = withFeatured(calendarEvents).filter((e) => e.flier?.src);
 
-  const oneOff = withFlier
-    .filter((e): e is Extract<CalendarEvent, { recurrence: "once" }> =>
-      e.recurrence === "once" && e.date >= todayKey,
-    )
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((e): ShowcaseFlier => {
-      const [y, m, d] = e.date.split("-").map(Number);
-      return {
+  const upcoming = withFlier
+    .flatMap((e): { start: string; item: ShowcaseFlier }[] => {
+      const base = {
         key: `event-${e.slug}`,
         title: e.title,
-        tag: new Intl.DateTimeFormat("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          timeZone: "UTC",
-        }).format(new Date(Date.UTC(y, m - 1, d))),
-        schedule: e.time,
-        detail: e.location,
+        detail: e.audience ?? e.location,
         flier: e.flier!,
+        link: e.link,
       };
-    });
+      if (e.recurrence === "once") {
+        if ((e.endDate ?? e.date) < todayKey) return [];
+        const tag = e.endDate
+          ? `${shortDate(e.date)} – ${shortDate(e.endDate)}`
+          : shortDate(e.date);
+        return [{ start: e.date, item: { ...base, tag, schedule: e.time } }];
+      }
+      if (!e.startDate || e.startDate < todayKey) return [];
+      return [
+        {
+          start: e.startDate,
+          item: {
+            ...base,
+            tag: `Starts ${shortDate(e.startDate)}`,
+            schedule: [weeklyLabel(e.daysOfWeek), e.time].filter(Boolean).join(" · "),
+          },
+        },
+      ];
+    })
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map(({ item }) => item);
 
   const programFliers = programs.flatMap((p): ShowcaseFlier[] =>
     p.flier
@@ -119,15 +154,18 @@ export function getFlierShowcase(
   );
 
   const weekly = withFlier.flatMap((e): ShowcaseFlier[] =>
-    e.recurrence === "weekly"
+    e.recurrence === "weekly" &&
+    (!e.startDate || e.startDate < todayKey) &&
+    (!e.endDate || todayKey <= e.endDate)
       ? [
           {
             key: `event-${e.slug}`,
             title: e.title,
             tag: "Weekly",
             schedule: [weeklyLabel(e.daysOfWeek), e.time].filter(Boolean).join(" · "),
-            detail: e.location,
+            detail: e.audience ?? e.location,
             flier: e.flier!,
+            link: e.link,
           },
         ]
       : [],
@@ -144,7 +182,7 @@ export function getFlierShowcase(
       flier: m.flier,
     }));
 
-  return [...oneOff, ...monthly, ...programFliers, ...weekly];
+  return [...upcoming, ...monthly, ...programFliers, ...weekly];
 }
 
 export function getWeekCalendar(
@@ -182,11 +220,7 @@ export function getWeekCalendar(
     }
 
     for (const event of withFeatured(calendarEvents)) {
-      const matches =
-        event.recurrence === "weekly"
-          ? event.daysOfWeek.includes(weekday)
-          : event.date === dateKey;
-      if (!matches) continue;
+      if (!occursOn(event, dateKey, weekday)) continue;
       entries.push({
         key: `event-${event.slug}`,
         title: event.title,
@@ -194,6 +228,7 @@ export function getWeekCalendar(
         location: event.location,
         description: event.description,
         flier: event.flier,
+        link: event.link,
         kind: "event",
       });
     }

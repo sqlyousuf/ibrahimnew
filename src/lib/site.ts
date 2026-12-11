@@ -326,6 +326,16 @@ export const testimonials = [
   },
 ];
 
+export type Flier = {
+  src: string;
+  alt: string;
+  /**
+   * Homepage cards crop fliers to 2:3. Set "contain" on wider (e.g. 4:5)
+   * fliers whose text would be cut off at the sides.
+   */
+  fit?: "contain";
+};
+
 type CalendarEventBase = {
   slug: string;
   title: string;
@@ -340,7 +350,11 @@ type CalendarEventBase = {
    * carry that information as real text regardless, so nothing here is
    * image-only.
    */
-  flier?: { src: string; alt: string };
+  flier?: Flier;
+  /** Who it's for; shown under the flier on the homepage instead of the location. */
+  audience?: string;
+  /** Sign-up link. Visitors on phones can't scan a QR code on their own screen. */
+  link?: { label: string; href: string };
 };
 
 /** Repeats every week on the given days. */
@@ -348,6 +362,9 @@ type RecurringCalendarEvent = CalendarEventBase & {
   recurrence: "weekly";
   /** 0 = Sunday .. 6 = Saturday. */
   daysOfWeek: number[];
+  /** First and last dates (ISO, inclusive) of a limited-run series. */
+  startDate?: string;
+  endDate?: string;
 };
 
 /** A single, specific-date happening. */
@@ -355,6 +372,8 @@ type OneOffCalendarEvent = CalendarEventBase & {
   recurrence: "once";
   /** ISO date, YYYY-MM-DD. */
   date: string;
+  /** Last day (ISO, inclusive) of a multi-day event. */
+  endDate?: string;
 };
 
 /**
@@ -416,6 +435,61 @@ export const featuredEvents: CalendarEvent[] = [
     flier: {
       src: "/fliers/father-son-lock-in.jpg",
       alt: "Masjid Ibrahim flier: Father-Son Masjid Lock-In, a night of faith, brotherhood and connection. After Isha: Community and Kids Sirah Competition. Friday, December 4, 2026, Isha to Fajr, 7:30 PM to 7:30 AM. Talks for parents and kids, joint and individual sessions, fireside bonding, games and activities. Dinner and live breakfast will be served. Ages 9 and up, boys only. Father-son attendance preferred; adult supervision and registration required. 5500 FM 2920, Spring, TX 77388. masjidibrahimspring.org.",
+    },
+  },
+  {
+    slug: "educational-open-house-2026",
+    recurrence: "once",
+    date: "2026-12-11",
+    title: "Educational Open House",
+    time: "After Isha · 7:30 PM",
+    location: "Masjid Ibrahim, 5500 FM 2920, Spring, TX 77388",
+    description:
+      "Learn about our Maktab, After-School Qur'an, Part-Time 'Alim Program, women's and girls' programming, and daily halaqat.",
+    flier: {
+      src: "/fliers/educational-open-house.jpg",
+      alt: "Masjid Ibrahim flier: Educational Open House. A hub of 'ilm for Houston and beyond, insha'Allah. Friday, December 11, 2026, 7:30 PM (after Isha). Maktab, After-School Qur'an, Part-Time 'Alim Program, Women's and Girls' Programming, Daily Halaqat. Masjid Ibrahim, 5500 FM 2920, Spring, TX 77388.",
+      fit: "contain",
+    },
+  },
+  {
+    slug: "ramadan-ready-2026",
+    recurrence: "weekly",
+    daysOfWeek: [0],
+    // Eight Sundays: Dec 13 through Jan 31.
+    startDate: "2026-12-13",
+    endDate: "2027-01-31",
+    title: "Ramadan Ready",
+    time: "10:00 AM – 11:00 AM",
+    location: "Flex Room, Masjid Ibrahim, Spring, TX",
+    audience: "8-week program for girls ages 10–15",
+    description:
+      "An 8-week program for girls ages 10–15: Stories of Our Pious Mothers and Perfecting Our Salah. In the Flex Room.",
+    link: {
+      label: "Register",
+      href: "https://docs.google.com/forms/d/e/1FAIpQLScbJGn131S5fE-naTwFHngzc-K0S0TWR1a8lpoRzgFe8KpIHw/viewform",
+    },
+    flier: {
+      src: "/fliers/ramadan-ready.jpg",
+      alt: "Masjid Ibrahim flier: Ramadan Ready, an 8-week program for girls ages 10 to 15. Stories of Our Pious Mothers. Perfecting Our Salah. Sundays, 10:00 to 11:00 AM, starting December 13, 2026, in the Flex Room at Masjid Ibrahim, Spring, TX. Includes a QR code to register.",
+      fit: "contain",
+    },
+  },
+  {
+    slug: "winter-intensive-holding-firm-2026",
+    recurrence: "once",
+    date: "2026-12-18",
+    endDate: "2026-12-20",
+    title: "Winter Intensive: Holding Firm",
+    time: "Friday through Sunday morning",
+    location: "5500 FM 2920, Spring, TX 77388",
+    audience: "Open to the whole community · Overnight i'tikaf for brothers 16+ (registration required)",
+    description:
+      "Protecting Our Faith in Times of Trial: lessons from the four stories of Surah al-Kahf. Open to the whole community. Overnight i'tikaf for brothers 16+, registration required; call the masjid for details.",
+    flier: {
+      src: "/fliers/winter-intensive-holding-firm.jpg",
+      alt: "Masjid Ibrahim Winter Intensive flier: Holding Firm, Protecting Our Faith in Times of Trial. Lessons from the Four Stories of Surah al-Kahf. December 18 to 20, 2026, Friday through Sunday morning. Faith Under Pressure, Wealth and Materialism, Knowledge and Trust, Power and Responsibility. With Mufti Abdulmannan Mulla, Hafiz Hamza Kasim, Shaykh Yousuf Ahmed, Mufti Abdullah Sajid, Shaykh Mamdouh Mahmoud, and Shaykh Hamza Mehter. Open to the whole community. Overnight I'tikaf for brothers 16 and up; registration required for overnight I'tikaf. 5500 FM 2920, Spring, TX 77388. 832-743-8303. masjidibrahimspring.org.",
+      fit: "contain",
     },
   },
 ];

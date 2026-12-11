@@ -169,6 +169,19 @@ function EntryChip({
       >
         {entry.description}
       </p>
+      {entry.link && (
+        <a
+          href={entry.link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${entry.link.label}: ${entry.title}`}
+          className={`relative z-10 inline-block py-2 text-xs font-semibold underline underline-offset-2 ${
+            dark ? "text-gold-300" : "text-gold-700"
+          }`}
+        >
+          {entry.link.label} &rarr;
+        </a>
+      )}
     </>
   );
 
