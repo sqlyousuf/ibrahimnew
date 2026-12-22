@@ -90,7 +90,7 @@ export default function NikahPage() {
 
       <section className="section container-page max-w-5xl">
         {/* ------------------------------------------------ Key facts */}
-        <Reveal className="grid gap-3 sm:grid-cols-3 sm:gap-5">
+        <Reveal className="grid gap-3 sm:grid-cols-2 sm:gap-5">
           <div className="card-dark px-5 py-4 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">
               Deadline
@@ -111,17 +111,6 @@ export default function NikahPage() {
             </p>
             <p className="mt-1 text-sm leading-relaxed text-cream-100/80">
               At Masjid Ibrahim. Elsewhere, the fee depends on distance.
-            </p>
-          </div>
-          <div className="card-dark px-5 py-4 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">
-              Recommended Times
-            </p>
-            <p className="mt-1 font-display text-[1.625rem] font-semibold leading-tight text-white sm:mt-2 sm:text-[1.75rem]">
-              2:30 PM
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-cream-100/80">
-              After Dhuhr, or on Fridays at 3:30 PM.
             </p>
           </div>
         </Reveal>
