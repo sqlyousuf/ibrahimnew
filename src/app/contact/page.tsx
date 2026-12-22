@@ -91,7 +91,7 @@ export default function ContactPage() {
                           Ask the Imam &rarr;
                         </span>
                         <span className="block text-xs text-navy-500">
-                          Send a question through our form
+                          Send a question straight to the Imam
                         </span>
                       </span>
                     </Link>

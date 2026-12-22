@@ -260,7 +260,7 @@ export default function HomePage() {
                 Have a <span className="text-foil italic">question</span>?
               </>
             }
-            description="Ask about salah, Islamic rulings, marriage and family, or our programs. Your question is sent privately and answered by email."
+            description="Ask about salah, Islamic rulings, marriage and family, or anything else on your mind. Your question goes straight to the Imam."
             align="center"
             tone="dark"
           />

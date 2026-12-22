@@ -13,8 +13,16 @@ export const site = {
     phoneHref: "tel:+18327438303",
     adminEmail: "admin@masjidibrahimspring.org",
     imamEmail: "imam@masjidibrahimspring.org",
-    /** Where Ask the Imam form questions are emailed (see worker/index.ts). */
-    askEmail: "admin@masjidibrahimspring.org",
+  },
+  /**
+   * Ask the Imam (/ask-imam): the on-site form emails `email` (through the
+   * ASK_EMAIL binding in worker/index.ts + wrangler.jsonc). The Google Form and
+   * WhatsApp Community Q&A group are offered alongside it.
+   */
+  askImam: {
+    email: "imam@masjidibrahimspring.org",
+    formUrl: "https://forms.gle/fBuWff4Vq3Rae3pw6",
+    whatsappUrl: "https://chat.whatsapp.com/Iy7djXatTmf54vDBdgu8w0",
   },
   donate: {
     /** The registered nonprofit that receives donations. */

@@ -43,7 +43,7 @@
   // (website@masjidibrahimspring.org) needs the domain onboarded to Email
   // Service. Free: sends to a verified destination cost nothing on any plan.
   "send_email": [
-    { "name": "ASK_EMAIL", "destination_address": "admin@masjidibrahimspring.org" }
+    { "name": "ASK_EMAIL", "destination_address": "imam@masjidibrahimspring.org" }
   ],
   "observability": {
     "enabled": true

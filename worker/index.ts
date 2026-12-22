@@ -332,7 +332,7 @@ async function upload(request: Request, env: Env): Promise<Response> {
 
 // -------------------------------------------------------------- Ask the Imam
 
-const ASK_TO = "admin@masjidibrahimspring.org";
+const ASK_TO = "imam@masjidibrahimspring.org";
 const ASK_FROM = "website@masjidibrahimspring.org";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
@@ -361,10 +361,14 @@ async function askImam(request: Request, env: Env): Promise<Response> {
   const phone = oneLine(String(body.phone ?? ""), 40);
   const topic = oneLine(String(body.topic ?? ""), 80);
   const question = String(body.question ?? "").trim().slice(0, 5000);
+  const whatsapp = body.whatsapp === true || body.whatsapp === "on" || body.whatsapp === "yes";
 
   if (!name) return error("Please enter your name.", 400);
   if (!EMAIL_RE.test(email)) return error("Please enter a valid email address so we can reply.", 400);
   if (question.length < 5) return error("Please write your question.", 400);
+  if (whatsapp && phone.replace(/\D/g, "").length < 7) {
+    return error("Please enter your WhatsApp number so we can add you to the group.", 400);
+  }
   if (!env.ASK_EMAIL) return error("The question form isn't set up yet.", 503);
 
   const rows: [string, string][] = [
@@ -396,7 +400,7 @@ async function askImam(request: Request, env: Env): Promise<Response> {
       from: { email: ASK_FROM, name: "Masjid Ibrahim Website" },
       to: ASK_TO,
       replyTo: { email, name: name.replace(/["<>]/g, "") || email },
-      subject: `Ask the Imam: ${topic ? `${topic} — ` : ""}${name}`,
+      subject: `Ask the Imam: ${topic ? `${topic} — ` : ""}${name}${whatsapp ? " (add to WhatsApp group)" : ""}`,
       text,
       html,
     });
