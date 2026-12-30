@@ -34,7 +34,7 @@ export const site = {
     zelle: "admin@kleinislamiccenter.org",
     campaign: {
       name: "Construction Phase 3",
-      description: "Community Hall, Wudu Area & Restrooms",
+      description: "Masjid Extension & Classrooms",
       // Homepage "Donate to Construction" buttons go to MadinaApps.
       url: "https://payments.madinaapps.com/masjidibrahimtx",
     },
