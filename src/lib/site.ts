@@ -51,10 +51,17 @@ export const site = {
   masjidal: {
     /**
      * Masjidal's public ID for this masjid — the same one its embeddable
-     * widgets use. Live prayer times are read from Masjidal's public feed
-     * with it (see src/lib/masjidal.ts); no key needed.
+     * widgets use. The Worker's fallback reads the widget with it.
      */
     masjidId: "adJqxqAk",
+    /**
+     * Masjidal frontend key (msj_pk_): public by design, it only works from
+     * the domains allowed for it in the Masjidal portal (Integrations → API
+     * Keys: masjidibrahimspring.org and americanwaqffoundation.org). The
+     * browser calls the official
+     * timings API with it — see src/lib/masjidal.ts.
+     */
+    frontendKey: "msj_pk_52SkPssvQqbPQNefEYbpVhogSD98mrwiQL4ucUA5et4",
   },
   social: {
     youtube: "https://youtube.com/@masjidibrahimspring?si=kQO_mJbvC_37BC9f",
