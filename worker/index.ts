@@ -6,8 +6,9 @@
  * static assets, which never invokes this script and costs no CPU. Only
  * `/api/*` and `/media/*` reach here (see `run_worker_first` in
  * wrangler.jsonc), and every route is I/O-bound: a KV read/write, an HMAC.
- * (Prayer times don't come through here at all — the browser reads them
- * from Masjidal's public feed.) Nothing does real computation — which is why the
+ * Prayer times are read from Masjidal's embeddable widget (its old public
+ * JSON feed was retired) and re-served as JSON at /api/prayer-times, cached
+ * at the edge for a few minutes. Nothing does real computation — which is why the
  * admin password check is an HMAC comparison rather than bcrypt (~100ms of
  * CPU by design, far over the limit).
  *
@@ -21,6 +22,7 @@
  */
 
 import { jwtVerify, SignJWT } from "jose";
+import { site } from "../src/lib/site";
 import type { CalendarEvent } from "../src/lib/site";
 
 // --------------------------------------------------------------------- Types
@@ -412,6 +414,106 @@ async function askImam(request: Request, env: Env): Promise<Response> {
   return json({ ok: true }, 200, { "cache-control": "no-store" });
 }
 
+// -------------------------------------------------------------- Prayer times
+// Masjidal retired the keyless JSON feed (masjidal.com/api/v1/time/range)
+// the browser used to call. The same data is still published in its
+// embeddable widget, a server-rendered page without CORS headers, so the
+// Worker fetches it, pulls the seven days out of the HTML and answers in the
+// old feed's shape ({status, data: {salah, iqamah}}). Cached at the edge
+// (Cache API, free) so Masjidal is asked at most every few minutes per colo.
+
+const PRAYER_WIDGET_URL = `https://timing.athanplus.com/masjid/widgets/embed?theme=1&masjid_id=${site.masjidal.masjidId}`;
+const PRAYER_CACHE_SECONDS = 600;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+function stripTags(html: string): string {
+  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** "Friday, Jan 1, 2027" -> "2027-01-01". */
+function widgetDateKey(label: string): string | null {
+  const m = label.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})/);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1].toLowerCase());
+  if (month < 0) return null;
+  return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+}
+
+function parsePrayerWidget(html: string) {
+  const salah: Record<string, string>[] = [];
+  const iqamah: Record<string, string>[] = [];
+  const time = /\d{1,2}:\d{2}\s*[AP]M/i;
+
+  for (let i = 0; ; i += 1) {
+    const headStart = html.indexOf(`id="top_${i}"`);
+    const tableStart = html.indexOf(`id="table_div_${i}"`);
+    if (headStart < 0 || tableStart < 0) break;
+
+    const head = html.slice(headStart, html.indexOf("</div>", headStart));
+    const date = widgetDateKey(stripTags(head.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ""));
+    const hijri = stripTags(head.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
+
+    const nextTable = html.indexOf(`id="table_div_${i + 1}"`, tableStart);
+    const block = html.slice(tableStart, nextTable < 0 ? undefined : nextTable);
+
+    // Rows: name cell, start cell, optional iqamah cell (Sunrise has none).
+    const rows = new Map<string, { start: string; iqamah: string }>();
+    for (const row of block.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => stripTags(c[1]));
+      if (cells.length < 2) continue;
+      rows.set(cells[0].toLowerCase(), {
+        start: cells[1].match(time)?.[0] ?? "",
+        iqamah: cells[2]?.match(time)?.[0] ?? "",
+      });
+    }
+    const jummah = [...block.matchAll(/<li[^>]*>\s*<b>([\s\S]*?)<\/b>/g)]
+      .map((m) => stripTags(m[1]).match(time)?.[0])
+      .filter((t): t is string => Boolean(t));
+
+    const get = (name: string) => rows.get(name) ?? { start: "", iqamah: "" };
+    if (!date || !get("fajr").start || !get("isha").start) return null;
+
+    salah.push({
+      date,
+      hijri_date: hijri,
+      hijri_month: hijri.split(" ")[0] ?? "",
+      fajr: get("fajr").start,
+      sunrise: get("sunrise").start,
+      zuhr: get("dhuhr").start || get("zuhr").start,
+      asr: get("asr").start,
+      maghrib: get("maghrib").start,
+      isha: get("isha").start,
+    });
+    iqamah.push({
+      date,
+      fajr: get("fajr").iqamah,
+      zuhr: get("dhuhr").iqamah || get("zuhr").iqamah,
+      asr: get("asr").iqamah,
+      maghrib: get("maghrib").iqamah,
+      isha: get("isha").iqamah,
+      jummah1: jummah[0] ?? "N/A",
+      jummah2: jummah[1] ?? "N/A",
+      jummah3: jummah[2] ?? "N/A",
+    });
+  }
+  return salah.length ? { status: "success", data: { salah, iqamah } } : null;
+}
+
+async function prayerTimes(request: Request): Promise<Response> {
+  const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const cacheKey = new Request(new URL("/api/prayer-times", request.url).toString());
+  const cached = await cache?.match(cacheKey);
+  if (cached) return cached;
+
+  const upstream = await fetch(PRAYER_WIDGET_URL, { headers: { accept: "text/html" } });
+  const parsed = upstream.ok ? parsePrayerWidget(await upstream.text()) : null;
+  if (!parsed) return error("Prayer times are unavailable right now.", 502);
+
+  const response = json(parsed, 200, { "cache-control": `public, max-age=${PRAYER_CACHE_SECONDS}` });
+  await cache?.put(cacheKey, response.clone());
+  return response;
+}
+
 // -------------------------------------------------------------------- Router
 
 const worker = {
@@ -421,6 +523,7 @@ const worker = {
 
     try {
       if (method === "GET" && pathname === "/api/events") return await publicEvents(env);
+      if (method === "GET" && pathname === "/api/prayer-times") return await prayerTimes(request);
       if (method === "POST" && pathname === "/api/ask") return await askImam(request, env);
       if (method === "GET" && pathname.startsWith("/media/fliers/")) {
         return await flier(env, decodeURIComponent(pathname.slice("/media/fliers/".length)));

@@ -1,16 +1,14 @@
 /**
- * Client for Masjidal's public timings feed — the masjid's live source of
- * record for Salah (Adhan) and Iqamah times.
+ * Client for the masjid's live Salah (Adhan) and Iqamah times, whose source
+ * of record is Masjidal.
  *
- * This is the same keyless, public endpoint Masjidal's own embeddable
- * widgets use (it's what the masjid's previous WordPress site displayed),
- * served with `Access-Control-Allow-Origin: *`. So the browser calls it
- * directly: no API key, no server, nothing of ours in the path.
+ * Masjidal retired the keyless JSON feed the browser used to call directly
+ * (masjidal.com/api/v1/time/range). The Worker now reads the same data from
+ * Masjidal's embeddable widget and serves it, in the old feed's shape, at
+ * /api/prayer-times (see worker/index.ts). It covers today plus six days.
  */
 
-import { site } from "./site";
-
-const MASJIDAL_RANGE_URL = "https://masjidal.com/api/v1/time/range";
+const PRAYER_TIMES_URL = "/api/prayer-times";
 
 export type MasjidalDayTimings = {
   date: string;
@@ -65,8 +63,7 @@ export async function fetchMasjidalRange(
   endDateKey: string,
 ): Promise<MasjidalDayTimings[] | null> {
   try {
-    const url = `${MASJIDAL_RANGE_URL}?masjid_id=${site.masjidal.masjidId}&from_date=${startDateKey}&to_date=${endDateKey}`;
-    const res = await fetch(url);
+    const res = await fetch(PRAYER_TIMES_URL);
     if (!res.ok) return null;
 
     const body: RangeResponse = await res.json();
@@ -76,7 +73,16 @@ export async function fetchMasjidalRange(
       return null;
     }
 
-    return salah.map((day, i) => {
+    // Keep only the requested range, matched by date, so a response cached
+    // across midnight can't shift the days by one.
+    const start = salah.findIndex((day) => day.date === startDateKey);
+    if (start < 0) return null;
+    const indexes = salah
+      .map((day, i) => i)
+      .filter((i) => i >= start && (salah[i].date ?? "") <= endDateKey);
+
+    return indexes.map((i) => {
+      const day = salah[i];
       const iq = iqamah[i];
       return {
         date: day.date,
