@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import PageTransition from "@/components/motion/PageTransition";
@@ -36,7 +37,7 @@ function RegisterButton({ className = "" }: { className?: string }) {
 
 const facts = [
   { label: "Dates", value: "Jan 16–17", note: "Saturday & Sunday, 2027" },
-  { label: "Registration", value: "$15", note: "Paid online when you register." },
+  { label: "Registration", value: "$15", note: "Early bird price, paid online when you register." },
 ];
 
 const schedule = [
@@ -86,9 +87,15 @@ export default function DawrahPage() {
               الْمَنْظُومَةُ الزَّمْزَمِيَّةُ
             </p>
             <p className="mt-4 leading-relaxed text-navy-700">
-              A classical poem covering the foundations of the Qur&rsquo;anic
-              sciences. Through structured lessons and Q&amp;A sessions, the
-              program aims to deepen your understanding of the Qur&rsquo;an.
+              Explore the foundations of Tafs&#299;r through a classical poem
+              covering 55 disciplines of Qur&rsquo;anic sciences. Through
+              structured lessons and Q&amp;A sessions, the program aims to
+              deepen your understanding of the Qur&rsquo;an.
+            </p>
+            <p className="mt-3 leading-relaxed text-navy-700">
+              Taught by <strong className="text-navy-900">Dr. Mamdouh Mahmoud</strong>,
+              Senior Imam. Open to students of knowledge and the wider community.
+              Light snacks and dinner served both days.
             </p>
           </Reveal>
 
@@ -123,6 +130,18 @@ export default function DawrahPage() {
           </Reveal>
         </div>
 
+        {/* ------------------------------------------------ Flier */}
+        <Reveal className="mt-6 lg:mt-8">
+          <Image
+            src="/fliers/winter-dawrah-2027.jpg"
+            alt="Winter Dawrah flier: a two-day intensive on Al-Manzumah al-Zamzamiyyah with Dr. Mamdouh Mahmoud, January 16th and 17th at Masjid Ibrahim, 5500 FM 2920, Spring, TX 77388. Light snacks and dinner both days. $15 early bird price."
+            width={1200}
+            height={1500}
+            sizes="(min-width: 640px) 28rem, 100vw"
+            className="mx-auto h-auto w-full max-w-md rounded-2xl shadow-soft"
+          />
+        </Reveal>
+
         {/* ------------------------------------------------ Register */}
         <Reveal className="mt-6 lg:mt-8">
           <div className="card-dark p-6 text-center sm:p-9">
@@ -131,7 +150,7 @@ export default function DawrahPage() {
               Reserve your seat
             </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-cream-100/80 sm:text-base">
-              Registration is $15 and takes a couple of minutes. Questions? Call
+              Early bird registration is $15 and takes a couple of minutes. Questions? Call
               the masjid office.
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">

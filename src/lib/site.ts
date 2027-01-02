@@ -507,6 +507,24 @@ export const featuredEvents: CalendarEvent[] = [
       fit: "contain",
     },
   },
+  {
+    slug: "winter-dawrah-2027",
+    recurrence: "once",
+    date: "2027-01-16",
+    endDate: "2027-01-17",
+    title: "Winter Dawrah",
+    time: "Sat 4:00 – 7:30 PM · Sun 2:00 – 7:30 PM",
+    location: "Masjid Ibrahim, 5500 FM 2920, Spring, TX 77388",
+    audience: "Students of knowledge and the wider community · $15 early bird",
+    description:
+      "Explore the foundations of Tafsīr through Al-Manẓūmah al-Zamzamiyyah, a classical poem covering 55 disciplines of Qur’anic sciences, with Dr. Mamdouh Mahmoud, Senior Imam. Light snacks and dinner both days.",
+    link: { label: "Register", href: "/dawrah" },
+    flier: {
+      src: "/fliers/winter-dawrah-2027.jpg",
+      alt: "Winter Dawrah flier from Masjid Ibrahim, Hamd Institute and the Institute of Quranic Sciences and Leadership: a two-day intensive on the sciences of tafsir through the classical poem Al-Manzumah al-Zamzamiyyah, taught by Dr. Mamdouh Mahmoud. January 16th and 17th at Masjid Ibrahim, 5500 FM 2920, Spring, TX 77388. Light snacks and dinner served on both days. $15 early bird price. masjidibrahimspring.org/dawrah.",
+      fit: "contain",
+    },
+  },
 ];
 
 /**
